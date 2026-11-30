@@ -45,15 +45,40 @@ def:
 
         import rego.v1
 
+        # A Dockerfile anywhere in the repository: "Dockerfile" itself, a
+        # variant such as "Dockerfile.dev", or a name ending in ".dockerfile".
+        # Documentation that only mentions one, such as "Dockerfile.md", is
+        # not a Dockerfile.
+        is_dockerfile(path) if base_name(path) == "Dockerfile"
+
+        is_dockerfile(path) if {
+          name := base_name(path)
+          startswith(name, "Dockerfile.")
+          not is_documentation(name)
+        }
+
+        is_dockerfile(path) if endswith(lower(base_name(path)), ".dockerfile")
+
+        is_documentation(name) if {
+          some ext in [".md", ".txt", ".rst", ".adoc"]
+          endswith(lower(name), ext)
+        }
+
+        base_name(path) := name if {
+          parts := split(path, "/")
+          name := parts[count(parts) - 1]
+        }
+
         violations contains {"msg": msg} if {
-          # Read Dockerfile
-          dockerfile := file.read("Dockerfile")
+          some path in file.walk(".")
+          is_dockerfile(path)
+          dockerfile := file.read(path)
 
           # Find all lines that start with FROM and have the latest tag
           from_lines := regex.find_n("(?m)^(FROM .*:latest|FROM --platform=[^ ]+ [^: ]+|FROM [^: ]+)( (as|AS) [^ ]+)?$", dockerfile, -1)
           from_line := from_lines[_]
 
-          msg := sprintf("Dockerfile contains 'latest' tag in import: %s", [from_line])
+          msg := sprintf("%s contains 'latest' tag in import: %s", [path, from_line])
         }
   # Defines the configuration for alerting on the rule
   alert:
