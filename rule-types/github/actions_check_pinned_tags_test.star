@@ -68,9 +68,12 @@ def test_every_unpinned_action_is_reported():
     res = check(NO_EXCLUDE, "pinned.yml", "tag.yml", "release.yml")
     assert.eq(res["status"], "fail")
 
-    # Four unpinned actions across two workflows and two jobs; the pinned
-    # actions and the local action are not reported.
-    assert.eq(res["message"].count("uses an unpinned action"), 4)
+    # All four unpinned actions, across two workflows and two jobs, are
+    # reported; the pinned actions and the local action are not. (The message
+    # format varies between mindev versions, so check what it names rather
+    # than counting lines.)
+    for unwanted in ["actions/setup-go@", "./.github/actions/setup", "workflows/pinned.yml"]:
+        assert.true(unwanted not in res["message"], "reported: " + unwanted)
     for want in [
         "'.github/workflows/tag.yml' uses an unpinned action 'actions/checkout@v4'",
         "'.github/workflows/release.yml' uses an unpinned action 'actions/checkout@v4' in job 'build'",
