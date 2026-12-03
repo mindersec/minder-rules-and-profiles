@@ -71,11 +71,13 @@ def:
         # branch or a short SHA can be moved to other code.
         is_pinned(ref) if regex.match(`^[a-fA-F0-9]{40}$`, ref)
 
-        violations contains {"msg": msg} if {
-          # exclude is optional: without the default, an omitted list leaves
-          # input.profile.exclude undefined and no step is ever reported.
-          excludes := object.get(input, ["profile", "exclude"], [])
+        # exclude is optional. Without this default, an omitted list would leave
+        # input.profile.exclude undefined, and no step would ever be reported.
+        default excludes := []
 
+        excludes := input.profile.exclude
+
+        violations contains {"msg": msg} if {
           # List all workflows
           workflows := file.ls("./.github/workflows")
 
