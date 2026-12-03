@@ -70,11 +70,11 @@ def test_every_unpinned_action_is_reported():
 
     # Four unpinned actions across two workflows and two jobs; the pinned
     # actions and the local action are not reported.
-    assert.eq(res["details"].count("uses an unpinned action"), 4)
+    assert.eq(res["message"].count("uses an unpinned action"), 4)
     for want in [
         "'.github/workflows/tag.yml' uses an unpinned action 'actions/checkout@v4'",
         "'.github/workflows/release.yml' uses an unpinned action 'actions/checkout@v4' in job 'build'",
         "'.github/workflows/release.yml' uses an unpinned action 'actions/cache@v4' in job 'publish'",
         "'.github/workflows/release.yml' uses an unpinned action 'softprops/action-gh-release@v2' in job 'publish'",
     ]:
-        assert.true(want in res["details"], "missing: " + want)
+        assert.true(want in res["message"], "missing: " + want)
