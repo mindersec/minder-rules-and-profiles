@@ -67,6 +67,16 @@ def:
           action == excludes[i]
         }
 
+        # Only a full 40-character SHA-1 is an immutable reference. A tag, a
+        # branch or a short SHA can be moved to other code.
+        is_pinned(ref) if regex.match(`^[a-fA-F0-9]{40}$`, ref)
+
+        # exclude is optional. Without this default, an omitted list would leave
+        # input.profile.exclude undefined, and no step would ever be reported.
+        default excludes := []
+
+        excludes := input.profile.exclude
+
         violations contains {"msg": msg} if {
           # List all workflows
           workflows := file.ls("./.github/workflows")
@@ -90,19 +100,16 @@ def:
           not is_null(s.uses)
 
           # Skip if the full name of the action is part of excludes
-          not is_excluded(s.uses, input.profile.exclude)
+          not is_excluded(s.uses, excludes)
 
           # Split the uses directive at '@'
           parts := split(s.uses, "@")
 
           # Skip if the action name is part of excludes
-          not is_excluded(parts[0], input.profile.exclude)
+          not is_excluded(parts[0], excludes)
 
-          # Check if the string after '@' is 40 characters long (SHA-1 hash length)
-          count(parts[1]) != 40
-
-          # All characters should be hexadecimal
-          not regex.match(`^[a-fA-F0-9]+$`, parts[1])
+          # The string after '@' must be a full SHA-1 hash
+          not is_pinned(parts[1])
           msg := sprintf("Workflow '%v' uses an unpinned action '%v' in job '%v' step '%v'", [workflows[w], s.uses, job_name, step_num])
         }
   remediate:
