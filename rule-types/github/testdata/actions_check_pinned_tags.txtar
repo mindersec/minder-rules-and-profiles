@@ -1,0 +1,55 @@
+Example workflows for actions_check_pinned_tags_test.star. Each test picks the
+workflows it needs, so every file covers one way of referencing an action.
+
+-- .github/workflows/pinned.yml --
+# Every action is pinned to a full 40-character SHA, and a local action needs
+# no pin at all.
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b # v5.4.0
+      - uses: ./.github/actions/setup
+-- .github/workflows/tag.yml --
+# A version tag can be moved to other code.
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+-- .github/workflows/short-sha.yml --
+# A short SHA is not an immutable reference either: only a full SHA is.
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd719
+-- .github/workflows/branch.yml --
+# 40 characters, the length of a SHA, but a branch name.
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@release-branch-with-a-forty-char-name-xx
+-- .github/workflows/release.yml --
+# Several jobs and actions, pinned and unpinned, to check that every unpinned
+# action is reported and the pinned one is not.
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b # v5.4.0
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@v4
+      - uses: softprops/action-gh-release@v2
