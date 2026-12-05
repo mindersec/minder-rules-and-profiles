@@ -32,7 +32,14 @@ guidance: |
 def:
   provider_traits: ["git", "github"]
   in_entity: repository
-  rule_schema: {}
+  rule_schema:
+    type: object
+    properties:
+      schedule_interval:
+        type: string
+        description: |
+          Sets the schedule interval in cron format for the workflow. Only applicable for remediation.
+        default: "30 4 * * 0"
   ingest:
     type: git
     git: {}
@@ -91,7 +98,7 @@ def:
               workflow_dispatch:
               pull_request:
               schedule:
-                - cron: '{{ .Profile.schedule_interval }}'
+                - cron: '{{ or (index .Profile "schedule_interval") "30 4 * * 0" }}'
 
             jobs:
               repo-scan:
