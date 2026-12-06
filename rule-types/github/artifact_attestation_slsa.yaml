@@ -82,10 +82,13 @@ def:
         description: "The git reference of the executed workflow"
       signer_identity:
         type: string
-        description: "Set the signer identity that is expected to produce the artifact, e.g. .github/workflows/build-image-signed-ghat-malicious.yml or an email address"
+        description: "Path of the workflow expected to produce the artifact, e.g. .github/workflows/build-image-signed-ghat-malicious.yml"
       runner_environment:
         type: string
-        description: "Set the runner environment that is expected to produce the artifact, e.g. https://github.com/actions/runner/github-hosted"
+        description: "Runner environment expected to produce the artifact: github-hosted or self-hosted"
+        default: "github-hosted"
+    required:
+      - signer_identity
   # Defines the configuration for ingesting data relevant for the rule
   ingest:
     type: artifact
