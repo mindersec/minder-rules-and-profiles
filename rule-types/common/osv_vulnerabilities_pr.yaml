@@ -98,13 +98,13 @@ def:
         # PURL format: pkg:<type>/<namespace>/<name>@<version>
         # proto map<int32,string> serializes int keys as strings, so we look up "1" (SoftwareIdentifierType_PURL).
         purl_type_ecosystems := {
-          "pypi":   "PyPI",
-          "npm":    "npm",
+          "pypi": "PyPI",
+          "npm": "npm",
           "golang": "Go",
-          "cargo":  "crates.io",
-          "maven":  "Maven",
-          "nuget":  "NuGet",
-          "gem":    "RubyGems",
+          "cargo": "crates.io",
+          "maven": "Maven",
+          "nuget": "NuGet",
+          "gem": "RubyGems",
         }
 
         ecosystem_from_purl(purl) := eco if {
