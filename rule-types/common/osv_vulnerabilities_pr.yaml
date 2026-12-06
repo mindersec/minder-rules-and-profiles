@@ -54,7 +54,7 @@ def:
         default skip := false
 
         violations[{"msg": msg}] if {
-          node := input.ingested.node_list.nodes[_]
+          some node in input.ingested.node_list.nodes
 
           name := node.name
           version := node.version
@@ -62,11 +62,12 @@ def:
           # Skip unpinned or range-based versions to avoid false positives
           not is_unpinned(version)
 
-          # Skip nodes without a PURL (key "1" = SoftwareIdentifierType_PURL)
+          # proto map<int32,string> keys serialize to strings in JSON/Rego;
+          # "1" corresponds to SoftwareIdentifierType_PURL
           purl := node.identifiers["1"]
 
           # Skip nodes whose ecosystem is not recognized by this rule
-          ecosystem := get_ecosystem_from_purl(purl)
+          ecosystem := ecosystem_from_purl(purl)
 
           reqparams := {"query": {
             "version": version,
@@ -81,45 +82,33 @@ def:
 
           count(vulns) > 0
 
-          vulnid := vulns[_].id
-
-          msg := sprintf("Package %v version %v has a vulnerability %v", [name, version, vulnid])
+          # Collect all CVE IDs into one message to produce a single violation per package
+          vulnids := concat(", ", [v.id | some v in vulns])
+          msg := sprintf("Package %v version %v has known vulnerabilities: %v", [name, version, vulnids])
         }
 
         is_unpinned(version) if version == ""
 
-        is_unpinned(version) if startswith(version, ">=")
-
-        is_unpinned(version) if startswith(version, "<=")
-
-        is_unpinned(version) if startswith(version, ">")
-
-        is_unpinned(version) if startswith(version, "<")
-
-        is_unpinned(version) if startswith(version, "^")
-
-        is_unpinned(version) if startswith(version, "~")
+        # Covers >=, <=, >, <, ^ and ~ range operators.
+        # Note: partial wildcards like "3.x" or "1.*" (used by npm) are not caught here.
+        is_unpinned(version) if strings.any_prefix_match([">", "<", "^", "~"], version)
 
         is_unpinned(version) if version == "*"
 
-        # Extract the PURL type (e.g. "npm", "pypi") and map it to the OSV ecosystem name.
         # PURL format: pkg:<type>/<namespace>/<name>@<version>
-        get_ecosystem_from_purl(purl) := eco if {
-          purl_rest := split(purl, ":")[1]
-          purl_type := split(purl_rest, "/")[0]
-          eco := purl_type_to_ecosystem(purl_type)
+        # proto map<int32,string> serializes int keys as strings, so we look up "1" (SoftwareIdentifierType_PURL).
+        purl_type_ecosystems := {
+          "pypi":   "PyPI",
+          "npm":    "npm",
+          "golang": "Go",
+          "cargo":  "crates.io",
+          "maven":  "Maven",
+          "nuget":  "NuGet",
+          "gem":    "RubyGems",
         }
 
-        purl_type_to_ecosystem("pypi") := "PyPI"
-
-        purl_type_to_ecosystem("npm") := "npm"
-
-        purl_type_to_ecosystem("golang") := "Go"
-
-        purl_type_to_ecosystem("cargo") := "crates.io"
-
-        purl_type_to_ecosystem("maven") := "Maven"
-
-        purl_type_to_ecosystem("nuget") := "NuGet"
-
-        purl_type_to_ecosystem("gem") := "RubyGems"
+        ecosystem_from_purl(purl) := eco if {
+          purl_rest := split(purl, ":")[1]
+          purl_type := split(purl_rest, "/")[0]
+          eco := purl_type_ecosystems[purl_type]
+        }
