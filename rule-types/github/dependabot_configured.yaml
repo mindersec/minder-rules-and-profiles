@@ -73,8 +73,10 @@ def:
 
         # Set allow if we don't need to skip and the rule evaluation passes
         allow if {
-          # Read the dependabot configuration
-          fileStr := file.read("./.github/dependabot.yml")
+          # Read the dependabot configuration (GitHub accepts either extension)
+          some path in ["./.github/dependabot.yml", "./.github/dependabot.yaml"]
+          file.exists(path)
+          fileStr := file.read(path)
 
           # Parse the YAML content
           config := yaml.unmarshal(fileStr)
