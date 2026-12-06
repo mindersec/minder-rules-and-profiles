@@ -82,13 +82,11 @@ def:
         description: "The git reference of the executed workflow"
       signer_identity:
         type: string
-        description: "Path of the workflow expected to produce the artifact, e.g. .github/workflows/build-image-signed-ghat-malicious.yml"
+        description: "Path of the workflow expected to produce the artifact, e.g. .github/workflows/build-image-signed-ghat-malicious.yml. If empty, the workflow path is not checked, which is a weaker check."
       runner_environment:
         type: string
         description: "Runner environment expected to produce the artifact: github-hosted or self-hosted"
         default: "github-hosted"
-    required:
-      - signer_identity
   # Defines the configuration for ingesting data relevant for the rule
   ingest:
     type: artifact
@@ -130,7 +128,7 @@ def:
             not artifact.Verification.is_verified == false
             not artifact.Verification.is_signed == false
 
-            artifact.Verification.attestation.predicate.buildDefinition.externalParameters.workflow.path == input.profile.signer_identity
+            signer_ok(artifact, input.profile)
             artifact.Verification.attestation.predicate.buildDefinition.externalParameters.workflow.ref == workflow_ref
             repo_ok(artifact, input.profile)
             artifact.Verification.attestation.predicate.buildDefinition.internalParameters.github.runner_environment == input.profile.runner_environment
@@ -138,6 +136,14 @@ def:
             some event in input.profile.event
             artifact.Verification.attestation.predicate.buildDefinition.internalParameters.github.event_name == event
           }
+        }
+
+        signer_ok(_, profile) if {
+          object.get(profile, "signer_identity", "") == ""
+        }
+
+        signer_ok(artifact, profile) if {
+          artifact.Verification.attestation.predicate.buildDefinition.externalParameters.workflow.path == profile.signer_identity
         }
 
         repo_ok(_, profile) if {
