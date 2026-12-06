@@ -91,7 +91,7 @@ def:
 
         # Covers >=, <=, >, <, ^ and ~ range operators.
         # Note: partial wildcards like "3.x" or "1.*" (used by npm) are not caught here.
-        is_unpinned(version) if strings.any_prefix_match([">", "<", "^", "~"], version)
+        is_unpinned(version) if strings.any_prefix_match(version, [">", "<", "^", "~"])
 
         is_unpinned(version) if version == "*"
 
