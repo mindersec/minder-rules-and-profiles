@@ -39,17 +39,18 @@ def:
         description: |
           The license type to look for.
           For example, Apache, MIT, etc.
-          Leave "" to only check for the presence of the license file.
+          Leave it out, or set it to "", to only check for the presence
+          of the license file.
+        default: ""
     required:
       - license_filename
-      - license_type
   # Defines the configuration for ingesting data relevant for the rule
   ingest:
     type: git
     git:
   # Defines the configuration for evaluating data ingested against the given profile
   # The following example checks for the presence of a license file and the license type.
-  # If the license type is not specified (license_type = ""), then only the presence of the license file is checked.
+  # If the license type is not specified (omitted or ""), then only the presence of the license file is checked.
   eval:
     type: rego
     rego:
@@ -63,19 +64,22 @@ def:
 
         fileStr := file.read(input.profile.license_filename)
 
+        # An omitted license_type behaves like "": only check that the file exists.
+        license_type := object.get(input.profile, "license_type", "")
+
         allow if {
           # Read the license file and check if it contains the license type
-          contains(fileStr, input.profile.license_type)
+          contains(fileStr, license_type)
         } else if {
           # Check if the file exists and the license type is left blank
           file.exists(input.profile.license_filename)
-          input.profile.license_type == ""
+          license_type == ""
         }
 
         message := sprintf("License file %v does not exist", [input.profile.license_filename]) if {
           not file.exists(input.profile.license_filename)
-        } else := sprintf("License file %v does not match the expected license type %v", [input.profile.license_filename, input.profile.license_type]) if {
-          not contains(fileStr, input.profile.license_type)
+        } else := sprintf("License file %v does not match the expected license type %v", [input.profile.license_filename, license_type]) if {
+          not contains(fileStr, license_type)
         }
   # Defines the configuration for alerting on the rule
   alert:
