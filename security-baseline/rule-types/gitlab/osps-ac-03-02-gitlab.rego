@@ -28,15 +28,17 @@
 #     ingest:
 #       type: rest
 #       rest:
-#         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches/{{.Entity.DefaultBranch}}'
+#         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches?per_page=100'
 #         parse: json
-#         fallback:
-#           - http_code: 404
-#             body: |
-#               {"http_status": 404, "message": "Not Protected"}
 #     eval:
 #       rego:
 #         type: deny-by-default
+#     remediate:
+#       type: rest
+#       rest:
+#         method: '{{ mapGet .EvalResultOutput "method" }}'
+#         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches'
+#         body: '{{ toJson .EvalResultOutput.body }}'
 
 package minder
 
@@ -44,8 +46,30 @@ import rego.v1
 
 default allow := false
 
-msg := "The default branch is not protected"
+default message := "The default branch is not protected"
 
-allow if {
-	input.ingested.id
+branch := input.properties["gitlab/default_branch"]
+
+# GitLab treats only * as a wildcard, including across slashes.
+matches if {
+	some protection in input.ingested
+	pattern := regex.replace(protection.name, `([\\.^$+?(){}\[\]|])`, `\${1}`)
+	regex.match(concat("", ["^", replace(pattern, "*", ".*"), "$"]), branch)
+}
+
+complete if {
+	is_array(input.ingested)
+	count(input.ingested) < 100
+}
+
+allow if matches
+
+message := "Unable to check all branch protections" if not complete
+
+default output := {}
+
+output := {"method": "POST", "body": {"name": branch}} if {
+	complete
+	branch != ""
+	not matches
 }
