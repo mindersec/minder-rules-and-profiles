@@ -31,39 +31,14 @@
 #       rego:
 #         type: deny-by-default
 #     remediate:
-#       type: pull_request
-#       pull_request:
-#         title: "Add a SECURITY.md with a vulnerability reporting process"
-#         body: |
-#           This PR adds a SECURITY.md file that explains how to report a
-#           vulnerability in this project privately.
-#
-#           It points reporters to GitHub's private vulnerability reporting.
-#           Before merging, either enable it under Settings > Security >
-#           Private vulnerability reporting, or replace the link with the
-#           contact your project uses for security reports.
-#
-#           For more information, see
-#           https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository
-#           and https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository
-#         contents:
-#           - path: "SECURITY.md"
-#             action: replace
-#             content: |
-#               # Security Policy
-#
-#               ## Reporting a Vulnerability
-#
-#               Please do not report security vulnerabilities through public
-#               issues, discussions or pull requests.
-#
-#               Instead, report them privately through GitHub's private
-#               vulnerability reporting:
-#               https://github.com/{{.Entity.Owner}}/{{.Entity.Name}}/security/advisories/new
-#
-#               Please include a description of the issue, the steps to
-#               reproduce it, and the versions affected. We will acknowledge
-#               your report and keep you updated while we work on a fix.
+#       # Turn on GitHub's private vulnerability reporting. The rule only fails
+#       # when the repository has neither a SECURITY.md with a reporting process
+#       # nor private vulnerability reporting, so this never overrides a project
+#       # that documents another mechanism (e.g. a security mailing list).
+#       type: rest
+#       rest:
+#         method: PUT
+#         endpoint: '/repos/{{.Entity.Owner}}/{{.Entity.Name}}/private-vulnerability-reporting'
 
 package minder
 
