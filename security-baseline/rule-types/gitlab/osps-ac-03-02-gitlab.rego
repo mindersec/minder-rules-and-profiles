@@ -20,6 +20,10 @@
 #     Protecting the default branch is therefore what prevents it from being
 #     casually or accidentally deleted.
 #
+#     If the first 100 protection rules include no match, review the full
+#     list in GitLab. Minder reports an error in this case when remediation
+#     is enabled.
+#
 #     For more information, see GitLab's documentation on
 #     protected branches: https://docs.gitlab.com/user/project/protected_branches/
 #   def:

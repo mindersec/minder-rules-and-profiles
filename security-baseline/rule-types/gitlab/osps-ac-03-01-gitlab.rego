@@ -15,6 +15,11 @@
 #     This setting prevents users with push access from force pushing
 #     to the branch, preserving the integrity of the commit history.
 #
+#     If a wildcard or inherited rule allows force pushes, update that
+#     rule in GitLab. If GitLab returns 100 protection rules, review the
+#     full list in GitLab. Minder reports an error in these cases when
+#     remediation is enabled.
+#
 #     For more information, see GitLab's documentation on
 #     protected branches: https://docs.gitlab.com/user/project/protected_branches/
 #   def:
