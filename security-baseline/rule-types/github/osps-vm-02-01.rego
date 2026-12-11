@@ -30,6 +30,15 @@
 #         - name: baselineghapi
 #       rego:
 #         type: deny-by-default
+#     remediate:
+#       # Turn on GitHub's private vulnerability reporting. The rule only fails
+#       # when the repository has neither a SECURITY.md with a reporting process
+#       # nor private vulnerability reporting, so this never overrides a project
+#       # that documents another mechanism (e.g. a security mailing list).
+#       type: rest
+#       rest:
+#         method: PUT
+#         endpoint: '/repos/{{.Entity.Owner}}/{{.Entity.Name}}/private-vulnerability-reporting'
 
 package minder
 
