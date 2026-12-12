@@ -15,6 +15,11 @@
 #     This setting prevents users with push access from force pushing
 #     to the branch, preserving the integrity of the commit history.
 #
+#     If a wildcard or inherited rule allows force pushes, update that
+#     rule in GitLab. If GitLab returns 100 protection rules, review the
+#     full list in GitLab. Minder reports an error in these cases when
+#     remediation is enabled.
+#
 #     For more information, see GitLab's documentation on
 #     protected branches: https://docs.gitlab.com/user/project/protected_branches/
 #   def:
@@ -23,15 +28,18 @@
 #     ingest:
 #       type: rest
 #       rest:
-#         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches/{{.Entity.DefaultBranch}}'
+#         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches?per_page=100'
 #         parse: json
-#         fallback:
-#           - http_code: 404
-#             body: |
-#               {"http_status": 404, "message": "Not Protected"}
 #     eval:
 #       rego:
 #         type: deny-by-default
+#     remediate:
+#       type: rest
+#       rest:
+#         method: '{{ mapGet .EvalResultOutput "method" }}'
+#         # The GitLab client decodes the path once before joining it to the API URL.
+#         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches{{with .EvalResultOutput.path}}/{{urlquery (urlquery .)}}{{end}}'
+#         body: '{{ toJson .EvalResultOutput.body }}'
 
 package minder
 
@@ -39,8 +47,48 @@ import rego.v1
 
 default allow := false
 
-msg := "Force pushes are allowed on the default branch"
+default message := "Force pushes are allowed on the default branch"
+
+branch := input.properties["gitlab/default_branch"]
+
+# GitLab treats only * as a wildcard, including across slashes.
+matching := [protection |
+	some protection in input.ingested
+	pattern := regex.replace(protection.name, `([\\.^$+?(){}\[\]|])`, `\${1}`)
+	regex.match(concat("", ["^", replace(pattern, "*", ".*"), "$"]), branch)
+]
+
+force_push := [protection |
+	some protection in matching
+	protection.allow_force_push != false
+]
+
+# A full page can hide other matching protections.
+complete if {
+	is_array(input.ingested)
+	count(input.ingested) < 100
+}
 
 allow if {
-	input.ingested.allow_force_push == false
+	complete
+	count(matching) > 0
+	count(force_push) == 0
+}
+
+message := "Unable to check all branch protections" if not complete
+
+default output := {}
+
+output := {"method": "POST", "path": "", "body": {"name": branch, "allow_force_push": false}} if {
+	complete
+	branch != ""
+	count(matching) == 0
+}
+
+output := {"method": "PATCH", "path": branch, "body": {"allow_force_push": false}} if {
+	complete
+	count(force_push) == 1
+	force_push[0].name == branch
+	force_push[0].allow_force_push == true
+	not object.get(force_push[0], "inherited", false)
 }
