@@ -250,6 +250,51 @@ def:
     artifact: {}
 ```
 
+### Calling a POST data source from Rego
+
+A data source can make a POST request when a rule needs to send structured input to an API. The OSV data source in [`data-sources/osv.yaml`](../data-sources/osv.yaml) is one example: it sets `method: POST` and `body_from_field: query`, so the value passed as `query` becomes the JSON request body.
+
+Add the data source to the rule's evaluation section, then build its arguments from ingested data and the profile. For example, this Rego fragment queries OSV for each ingested dependency, using the ecosystem configured in the profile:
+
+```yaml
+def:
+  rule_schema:
+    properties:
+      ecosystem:
+        type: string
+    required:
+      - ecosystem
+  eval:
+    type: rego
+    data_sources:
+      - name: osv
+    rego:
+      type: constraints
+      def: |
+        package minder
+
+        import rego.v1
+
+        violations contains {"msg": msg} if {
+          dependency := input.ingested.node_list.nodes[_]
+
+          response := minder.datasource.osv.query({
+            "query": {
+              "version": dependency.version,
+              "package": {
+                "name": dependency.name,
+                "ecosystem": input.profile.ecosystem,
+              },
+            },
+          })
+
+          vulnerability := response.body.vulns[_]
+          msg := sprintf("Package %v has vulnerability %v", [dependency.name, vulnerability.id])
+        }
+```
+
+Here, `input.ingested` supplies each package name and version, while `input.profile.ecosystem` supplies the profile-specific value. The object passed to `osv.query` contains a `query` field, which `body_from_field: query` sends as the POST body. See [`rule-types/common/osv_vulnerabilities.yaml`](../rule-types/common/osv_vulnerabilities.yaml) for a complete rule that combines dependency ingestion with the OSV data source.
+
 ## Evaluation
 
 The `eval` section contains the logic to determine if the rule passes or fails. Minder supports multiple evaluation engines:
