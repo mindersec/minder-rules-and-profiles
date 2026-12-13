@@ -55,6 +55,20 @@ def test_respect_wildcard_protection():
     assert.eq(result["output"], {})
 
 
+def test_most_permissive_matching_rule_controls_force_push():
+    exact = {"name": "release/v1", "allow_force_push": True}
+    wildcard = {"name": "release/*", "allow_force_push": False}
+    result = check("osps-ac-03-01-gitlab", [exact, wildcard])
+    assert.eq(result["status"], "fail")
+    assert.eq(result["output"]["method"], "PATCH")
+
+    exact["allow_force_push"] = False
+    wildcard["allow_force_push"] = True
+    result = check("osps-ac-03-01-gitlab", [exact, wildcard])
+    assert.eq(result["status"], "fail")
+    assert.eq(result["output"], {})
+
+
 def test_skip_writes_when_protection_list_is_full():
     protections = [{"name": "branch-%d" % i, "allow_force_push": False} for i in range(100)]
     for rule in ["osps-ac-03-01-gitlab", "osps-ac-03-02-gitlab"]:

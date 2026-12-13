@@ -17,8 +17,8 @@
 #
 #     If a wildcard or inherited rule allows force pushes, update that
 #     rule in GitLab. If GitLab returns 100 protection rules, review the
-#     full list in GitLab. Minder reports an error in these cases when
-#     remediation is enabled.
+#     full list in GitLab. Minder v0.4.0 and earlier report a remediation
+#     error in these cases. Versions with the empty-method fix skip remediation.
 #
 #     For more information, see GitLab's documentation on
 #     protected branches: https://docs.gitlab.com/user/project/protected_branches/
@@ -36,7 +36,7 @@
 #     remediate:
 #       type: rest
 #       rest:
-#         method: '{{ mapGet .EvalResultOutput "method" }}'
+#         method: '{{ with index .EvalResultOutput "method" }}{{ . }}{{ end }}'
 #         # The GitLab client decodes the path once before joining it to the API URL.
 #         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches{{with .EvalResultOutput.path}}/{{urlquery (urlquery .)}}{{end}}'
 #         body: '{{ toJson .EvalResultOutput.body }}'
@@ -58,6 +58,8 @@ matching := [protection |
 	regex.match(concat("", ["^", replace(pattern, "*", ".*"), "$"]), branch)
 ]
 
+# GitLab applies the most permissive force-push setting across matching rules.
+# https://docs.gitlab.com/user/project/repository/branches/protection_rules/#force-push-permissions
 force_push := [protection |
 	some protection in matching
 	protection.allow_force_push != false

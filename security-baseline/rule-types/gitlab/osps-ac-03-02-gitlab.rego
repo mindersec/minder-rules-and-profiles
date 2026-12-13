@@ -21,8 +21,8 @@
 #     casually or accidentally deleted.
 #
 #     If the first 100 protection rules include no match, review the full
-#     list in GitLab. Minder reports an error in this case when remediation
-#     is enabled.
+#     list in GitLab. Minder v0.4.0 and earlier report a remediation error
+#     in this case. Versions with the empty-method fix skip remediation.
 #
 #     For more information, see GitLab's documentation on
 #     protected branches: https://docs.gitlab.com/user/project/protected_branches/
@@ -40,7 +40,7 @@
 #     remediate:
 #       type: rest
 #       rest:
-#         method: '{{ mapGet .EvalResultOutput "method" }}'
+#         method: '{{ with index .EvalResultOutput "method" }}{{ . }}{{ end }}'
 #         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches'
 #         body: '{{ toJson .EvalResultOutput.body }}'
 
