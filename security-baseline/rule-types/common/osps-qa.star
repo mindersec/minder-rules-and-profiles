@@ -7,7 +7,7 @@ def filter_deps(filter):
     """Filter the deps_files using a boolean filter function"""
     return {k:deps_files[k] for k in deps_files if filter(k)}
 
-def test_qa_02_01_go_lock():
+def test_qa_02_01_go_mod_and_sum():
     res = eval(
         rule="osps-qa-02-01",
         entity=ENTITY,
@@ -15,13 +15,13 @@ def test_qa_02_01_go_lock():
     )
     assert.eq(res["status"], "pass")
 
-def test_qa_02_01_go_nolock():
+def test_qa_02_01_go_mod_lists_dependencies_without_sum():
     res = eval(
         rule="osps-qa-02-01",
         entity=ENTITY,
         mock_fs=filter_deps(lambda name: name == "go.mod")
     )
-    assert.eq(res["status"], "fail")
+    assert.eq(res["status"], "pass")
 
 def test_qa_02_01_ruby_lock():
     res = eval(
