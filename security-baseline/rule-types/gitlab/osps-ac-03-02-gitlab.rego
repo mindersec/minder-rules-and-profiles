@@ -41,8 +41,9 @@
 #       type: rest
 #       rest:
 #         method: '{{ with index .EvalResultOutput "method" }}{{ . }}{{ end }}'
-#         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches'
-#         body: '{{ toJson .EvalResultOutput.body }}'
+#         # Older Minder versions reach the endpoint template even when the method is empty.
+#         endpoint: '{{- $_ := mapGet .EvalResultOutput "method" -}}/projects/{{.Entity.RepoId}}/protected_branches'
+#         body: '{{ .EvalResultOutput.body }}'
 
 package minder
 
@@ -72,8 +73,9 @@ message := "Unable to check all branch protections" if not complete
 
 default output := {}
 
-output := {"method": "POST", "body": {"name": branch}} if {
+output := {"method": "POST", "body": body} if {
 	complete
 	branch != ""
 	not matches
+	body := json.marshal({"name": branch})
 }

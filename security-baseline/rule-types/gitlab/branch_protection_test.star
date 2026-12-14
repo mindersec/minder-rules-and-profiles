@@ -18,29 +18,23 @@ def check(rule, protections):
 def test_create_default_branch_protection():
     force_push = check("osps-ac-03-01-gitlab", [])
     assert.eq(force_push["status"], "fail")
-    assert.eq(force_push["output"], {
-        "method": "POST",
-        "path": "",
-        "body": {"name": "release/v1", "allow_force_push": False},
-    })
+    assert.eq(force_push["output"]["method"], "POST")
+    assert.eq(force_push["output"]["path"], "")
+    assert.eq(json.decode(force_push["output"]["body"]), {"name": "release/v1", "allow_force_push": False})
 
     deletion = check("osps-ac-03-02-gitlab", [])
     assert.eq(deletion["status"], "fail")
-    assert.eq(deletion["output"], {
-        "method": "POST",
-        "body": {"name": "release/v1"},
-    })
+    assert.eq(deletion["output"]["method"], "POST")
+    assert.eq(json.decode(deletion["output"]["body"]), {"name": "release/v1"})
 
 
 def test_patch_force_push_without_recreating_protection():
     protections = [{"name": "release/v1", "allow_force_push": True}]
     result = check("osps-ac-03-01-gitlab", protections)
     assert.eq(result["status"], "fail")
-    assert.eq(result["output"], {
-        "method": "PATCH",
-        "path": "release/v1",
-        "body": {"allow_force_push": False},
-    })
+    assert.eq(result["output"]["method"], "PATCH")
+    assert.eq(result["output"]["path"], "release/v1")
+    assert.eq(json.decode(result["output"]["body"]), {"allow_force_push": False})
     assert.eq(check("osps-ac-03-02-gitlab", protections)["status"], "pass")
 
 

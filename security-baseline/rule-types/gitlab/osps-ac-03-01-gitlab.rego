@@ -37,9 +37,10 @@
 #       type: rest
 #       rest:
 #         method: '{{ with index .EvalResultOutput "method" }}{{ . }}{{ end }}'
+#         # Older Minder versions reach the endpoint template even when the method is empty.
 #         # The GitLab client decodes the path once before joining it to the API URL.
-#         endpoint: '/projects/{{.Entity.RepoId}}/protected_branches{{with .EvalResultOutput.path}}/{{urlquery (urlquery .)}}{{end}}'
-#         body: '{{ toJson .EvalResultOutput.body }}'
+#         endpoint: '{{- $_ := mapGet .EvalResultOutput "method" -}}/projects/{{.Entity.RepoId}}/protected_branches{{with .EvalResultOutput.path}}/{{urlquery (urlquery .)}}{{end}}'
+#         body: '{{ .EvalResultOutput.body }}'
 
 package minder
 
@@ -81,16 +82,18 @@ message := "Unable to check all branch protections" if not complete
 
 default output := {}
 
-output := {"method": "POST", "path": "", "body": {"name": branch, "allow_force_push": false}} if {
+output := {"method": "POST", "path": "", "body": body} if {
 	complete
 	branch != ""
 	count(matching) == 0
+	body := json.marshal({"name": branch, "allow_force_push": false})
 }
 
-output := {"method": "PATCH", "path": branch, "body": {"allow_force_push": false}} if {
+output := {"method": "PATCH", "path": branch, "body": body} if {
 	complete
 	count(force_push) == 1
 	force_push[0].name == branch
 	force_push[0].allow_force_push == true
 	not object.get(force_push[0], "inherited", false)
+	body := json.marshal({"allow_force_push": false})
 }
