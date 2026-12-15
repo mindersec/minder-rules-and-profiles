@@ -15,13 +15,14 @@ def test_qa_02_01_go_lock():
     )
     assert.eq(res["status"], "pass")
 
-def test_qa_02_01_go_nolock():
+def test_qa_02_01_go_mod_only():
+    # go.mod lists the direct dependencies, so go.sum is not required.
     res = eval(
         rule="osps-qa-02-01",
         entity=ENTITY,
         mock_fs=filter_deps(lambda name: name == "go.mod")
     )
-    assert.eq(res["status"], "fail")
+    assert.eq(res["status"], "pass")
 
 def test_qa_02_01_ruby_lock():
     res = eval(
