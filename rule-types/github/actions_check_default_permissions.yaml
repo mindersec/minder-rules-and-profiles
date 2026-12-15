@@ -45,8 +45,11 @@ def:
 
         default allow := false
 
-        # List all workflows
-        workflows := file.ls("./.github/workflows")
+        # GitHub only runs .yml and .yaml files, so skip anything else
+        workflows := [filename |
+          some filename in file.ls("./.github/workflows")
+          regex.match(`\.ya?ml$`, filename)
+        ]
 
         # Read all workflows
 
@@ -71,13 +74,12 @@ def:
         }
 
         # Get the list of workflows that do not have permissions and create the error message
-        missing_permissions_workflows := [workflow_name |
+        missing_permissions_workflows := [filename |
           filename := workflows[_] # Iterate over each workflow filename
           workflowstr := file.read(filename)
           workflow := yaml.unmarshal(workflowstr)
 
           not permissions_ok(workflow)
-          workflow_name = workflow.name
         ]
 
         # Construct the final message
