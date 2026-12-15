@@ -5,8 +5,10 @@
 # description: |
 #   This rule ensures that the repository provides a dependency list that accounts
 #   for the direct language dependencies when the package management system supports it.
-#   It checks for the presence of a Gemfile.lock, go.sum, package-lock.json or
-#   Cargo.toml according to the package management system used.
+#   For Ruby, JavaScript and Rust it checks for a lockfile (Gemfile.lock,
+#   package-lock.json or yarn.lock, Cargo.lock) next to the package file.
+#   For Go, go.mod itself lists the direct dependencies, so a repository with a
+#   go.mod passes; go.sum is not required.
 # custom:
 #   short_failure_message: No package management file listing dependencies was found
 #   severity:
@@ -14,9 +16,10 @@
 #   release_phase: alpha
 #   guidance: |
 #     Ensure that the repository provides a dependency list that accounts for the direct
-#     language dependencies in the form of a lockfile, for example Gemfile.lock, go.sum,
+#     language dependencies in the form of a lockfile, for example Gemfile.lock,
 #     package-lock.json etc.
 #     Ensure the lockfile is in the same directory as the package file.
+#     For Go, go.mod is accepted as the dependency list on its own.
 #   def:
 #     provider_traits: ["git"]
 #     in_entity: repository
@@ -38,7 +41,8 @@ default message := "Cannot find lockfile in the same directory as the package fi
 
 package_manager_files := [
 	{"name": "Gemfile", "lockfiles": ["Gemfile.lock"]},
-	{"name": "go.mod", "lockfiles": ["go.sum"]},
+	# go.mod lists the direct dependencies itself, so no lockfile is required.
+	{"name": "go.mod", "lockfiles": []},
 	{"name": "package.json", "lockfiles": ["package-lock.json", "yarn.lock"]},
 	{"name": "Cargo.toml", "lockfiles": ["Cargo.lock"]},
 ]
@@ -64,6 +68,9 @@ allow if {
 	# Ensure a lockfile exists for the required file in the same directory
 	lockfile_exists(dir, package_manager.lockfiles)
 }
+
+# A package manager without required lockfiles is satisfied by its package file.
+lockfile_exists(_, lockfiles) if count(lockfiles) == 0
 
 lockfile_exists(dir, lockfiles) if {
 	some lockfile in lockfiles
