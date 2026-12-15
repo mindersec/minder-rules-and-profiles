@@ -3,7 +3,7 @@ ENTITY = {
     "properties": {"github/repo_owner": "me", "github/repo_name": "myrepo"}
 }
 
-def test_vm_05_01_policy_in_repo():
+def test_vm_02_01_policy_in_repo():
     res = eval(
         rule="osps-vm-02-01",
         entity=ENTITY,
@@ -15,7 +15,7 @@ def test_vm_05_01_policy_in_repo():
     assert.eq(res["status"], "pass")
     assert.eq(res["message"], "")
 
-def test_vm_05_01_github_reporting():
+def test_vm_02_01_github_reporting():
     res = eval(
         rule="osps-vm-02-01",
         entity=ENTITY,
@@ -30,7 +30,7 @@ def test_vm_05_01_github_reporting():
     assert.eq(res["status"], "pass")
     assert.eq(res["message"], "")
 
-def test_vm_05_01_no_policy():
+def test_vm_02_01_no_policy():
     res = eval(
         rule="osps-vm-02-01",
         entity=ENTITY,
