@@ -1,0 +1,60 @@
+-- .github/workflows/top-level.yml --
+name: Top level
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+-- .github/workflows/empty.yaml --
+name: Empty
+on: push
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+-- .github/workflows/every-job.yml --
+name: Every job
+on: push
+jobs:
+  build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+  publish:
+    permissions:
+      packages: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: make publish
+-- .github/workflows/one-job.yml --
+name: One job
+on: push
+jobs:
+  build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make publish
+-- .github/workflows/missing.yml --
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+-- .github/workflows/README.md --
+# Workflows
+
+What each workflow in this directory does.
