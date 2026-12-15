@@ -26,6 +26,13 @@
 #     eval:
 #       rego:
 #         type: deny-by-default
+#     remediate:
+#       type: rest
+#       rest:
+#         method: PATCH
+#         endpoint: "/repos/{{.Entity.Owner}}/{{.Entity.Name}}"
+#         body: |
+#           { "has_issues": true }
 
 package minder
 
