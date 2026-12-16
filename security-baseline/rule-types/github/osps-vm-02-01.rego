@@ -14,7 +14,7 @@
 #   release_phase: alpha
 #   guidance: |
 #     To address this issue:
-#     1. Add a `SECURITY.md` file to your repository:
+#     1. Add a `SECURITY.md` file to the root, `.github` or `docs` directory of your repository:
 #       - Ensure it includes instructions for reporting vulnerabilities, including contact details and a clear process.
 #       - Refer to [GitHub's documentation on SECURITY.md](https://docs.github.com/en/code-security).
 #     2. Alternatively, enable GitHub's private vulnerability reporting:
@@ -46,17 +46,14 @@ import rego.v1
 
 default allow := false
 
+# GitHub supports a security policy in any of these places.
+policy_locations := ["./SECURITY*", ".github/SECURITY*", "docs/SECURITY*"]
+
 # Allow if SECURITY.md exists and contains "report"
 allow if {
-	# Search specifically for SECURITY.md
-	files := file.ls_glob("./SECURITY*")
-	count(files) > 0
-
-	# Read the content of the file
-	content := lower(file.read(files[0]))
-
-	# Check if "report" exists in the content
-	contains(content, "report")
+	some location in policy_locations
+	some path in file.ls_glob(location)
+	contains(lower(file.read(path)), "report")
 }
 
 # Allow if GitHub vulnerability reporting is enabled
