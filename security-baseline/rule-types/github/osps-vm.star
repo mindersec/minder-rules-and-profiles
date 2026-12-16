@@ -44,3 +44,27 @@ def test_vm_02_01_no_policy():
     # Some versions of mindev don't expose "details" and combine it with "message"
     detail = res.get("details", res["message"])
     assert.true(detail.count("No contacts or process for reporting vulnerabilities was found") > 0)
+
+def test_vm_02_01_policy_in_supported_directories():
+    for path in [".github/SECURITY.md", "docs/SECURITY.md"]:
+        res = eval(
+            rule="osps-vm-02-01",
+            entity=ENTITY,
+            data_sources=["../../data-sources/baselineghapi.yaml"],
+            mock_fs={
+                path: "How to submit reports: email foo@example.com"
+            }
+        )
+        assert.eq(res["status"], "pass")
+
+def test_vm_02_01_policy_next_to_security_key():
+    res = eval(
+        rule="osps-vm-02-01",
+        entity=ENTITY,
+        data_sources=["../../data-sources/baselineghapi.yaml"],
+        mock_fs={
+            "SECURITY.asc": "-----BEGIN PGP PUBLIC KEY BLOCK-----",
+            "SECURITY.md": "How to submit reports: email foo@example.com"
+        }
+    )
+    assert.eq(res["status"], "pass")
