@@ -16,13 +16,13 @@ guidance: |
   of static analysis enabled to ensure that vulnerabilities are not
   introduced into the codebase.
 
-  To enable CodeQL, add a GitHub workflow to the repository that runs
-  the CodeQL analysis.
+  Enable CodeQL default setup in the repository's code security settings
+  or add a GitHub Actions workflow that runs the CodeQL analysis.
 
   For more information, see [GitHub's
   documentation](https://docs.github.com/en/code-security/secure-coding/automatically-scanning-your-code-for-vulnerabilities-and-errors/configuring-code-scanning#configuring-code-scanning-for-a-private-repository)
 def:
-  provider_traits: ["git", "github"]
+  provider_traits: ["git", "rest", "github"]
   # Defines the section of the pipeline the rule will appear in.
   # This will affect the template used to render multiple parts
   # of the rule.
@@ -54,6 +54,8 @@ def:
   # Defines the configuration for evaluating data ingested against the given profile
   eval:
     type: rego
+    data_sources:
+      - name: codeql
     rego:
       type: deny-by-default
       def: |
@@ -63,15 +65,28 @@ def:
 
         default allow := false
 
+        allow if setup_state == "configured"
+
         default message := "CodeQL is not enabled"
 
-        allow if {
+        default setup_state := "unknown"
+
+        setup_state := "configured" if {
           some path in file.ls(".github/workflows")
           workflow := yaml.unmarshal(file.read(path))
           some job in workflow.jobs
           some step in job.steps
           startswith(step.uses, "github/codeql-action/analyze@")
+        } else := response.body.state if {
+          response := minder.datasource.codeql.default_setup({
+            "owner": input.properties["github/repo_owner"],
+            "repo": input.properties["github/repo_name"],
+          })
+          response.status_code == 200
         }
+
+        # Only propose a workflow when GitHub confirms default setup is off.
+        skip if not setup_state in {"configured", "not-configured"}
   remediate:
     type: pull_request
     pull_request:
