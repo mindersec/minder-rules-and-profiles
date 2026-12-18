@@ -66,7 +66,7 @@ def:
         default message := "CodeQL is not enabled"
 
         allow if {
-          some path in file.ls("./.github/workflows")
+          some path in file.ls(".github/workflows")
           workflow := yaml.unmarshal(file.read(path))
           some job in workflow.jobs
           some step in job.steps
