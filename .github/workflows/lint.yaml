@@ -20,7 +20,9 @@ jobs:
         uses: mindersec/minder-client-installer@e33c4ed135967922432dcce5bb3d44a208cb64f5  # v1.1.4
 
       - name: Lint Rule Types
-        run: mindev ruletype lint -r rule-types/github --skip-rego
+        run: |
+          mindev ruletype lint -r rule-types/github --skip-rego
+          mindev ruletype lint -r rule-types/github-optional --skip-rego
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v5
@@ -63,14 +65,10 @@ jobs:
 
       - name: Ensure rule type release_phase is set
         run: |
-          # Directory containing YAML files
-          DIRECTORY="rule-types/github"
-
           # Allowed values for the "release_phase" field
           ALLOWED_VALUES=("alpha" "beta" "ga" "deprecated")
 
-          # Iterate over all YAML files in the directory
-          for file in "$DIRECTORY"/*.yaml; do
+          for file in rule-types/github/*.yaml rule-types/github-optional/*.yaml; do
             echo "Checking file: $file"
           
             # Skip .test.yaml and .test.yml files
