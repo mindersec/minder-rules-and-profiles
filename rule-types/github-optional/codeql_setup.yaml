@@ -1,0 +1,62 @@
+---
+version: v1
+release_phase: alpha
+type: rule-type
+name: codeql_setup
+display_name: Check CodeQL default setup or a CodeQL workflow
+short_failure_message: Could not confirm that CodeQL is enabled
+severity:
+  value: medium
+context:
+  provider: github
+description: Verifies that a workflow runs CodeQL analysis or GitHub reports default setup as configured.
+guidance: |
+  If Minder cannot verify default setup, check the GitHub provider's
+  Administration read permission, the codeql data source endpoint and
+  the authenticated_datasources flag on the Minder server.
+
+  If CodeQL is disabled, enable default setup in the repository's code
+  security settings or add a workflow that runs github/codeql-action/analyze.
+def:
+  provider_traits: ["git", "rest", "github"]
+  in_entity: repository
+  rule_schema: {}
+  ingest:
+    type: git
+    git: {}
+  eval:
+    type: rego
+    data_sources:
+      - name: codeql
+    rego:
+      type: deny-by-default
+      def: |
+        package minder
+
+        import rego.v1
+
+        default allow := false
+
+        allow if setup_state == "configured"
+
+        default message := "Could not verify CodeQL default setup and found no CodeQL analyze step"
+
+        message := "CodeQL is not enabled" if setup_state == "not-configured"
+
+        # Check the workflow first so advanced setup needs no API request.
+        setup_state := "configured" if {
+          some path in file.ls(".github/workflows")
+          workflow := yaml.unmarshal(file.read(path))
+          some job in workflow.jobs
+          some step in job.steps
+          startswith(step.uses, "github/codeql-action/analyze@")
+        } else := response.body.state if {
+          response := minder.datasource.codeql.default_setup({
+            "owner": input.properties["github/repo_owner"],
+            "repo": input.properties["github/repo_name"],
+          })
+          response.status_code == 200
+        }
+  alert:
+    type: security_advisory
+    security_advisory: {}
