@@ -21,7 +21,7 @@ Expect updates to the rules to address the following (roughly in the described o
 
 ## Remediation status
 
-6 of the 22 rules in the `security-baseline-level-1` profile have a remediation: `osps-ac-03-01`, `osps-ac-03-02`, `osps-br-07-01`, `osps-do-02-01`, `osps-gv-02-01` and `osps-vm-02-01`.  The others are listed below with what is planned or what is currently in the way.
+7 of the 22 rules in the `security-baseline-level-1` profile have a remediation: `osps-ac-03-01`, `osps-ac-03-02`, `osps-br-07-01`, `osps-do-02-01`, `osps-gv-02-01`, `osps-gv-03-01` and `osps-vm-02-01`.  The others are listed below with what is planned or what is currently in the way.
 
 ### Planned: file an issue
 
@@ -29,11 +29,10 @@ These need a person to write or decide something, so the best remediation is an 
 
 | Rule | What the issue would ask for |
 | --- | --- |
-| `osps-gv-03-01` | Add a `CONTRIBUTING` file. |
 | `osps-le-03-01`, `osps-le-02-01`, `osps-le-02-02` | Add a `LICENSE` file, or choose or change the license.  This is a legal decision, but generic instructions on picking a license would be enough for an issue. |
 | `osps-do-01-01` | Add documentation.  The rule only fails when it cannot find any, so someone has to write it.  The issue could also be assigned to a coding assistant, but Minder itself should not run LLM inference for projects. |
 
-A `pull_request` remediation for `osps-gv-03-01` and `osps-le-03-01` is blocked for now: both rules also run on GitLab, and adding a `pull_request` remediation would stop them reporting results there ([minder#6725](https://github.com/mindersec/minder/issues/6725)).  An `issue` remediation would avoid this, if it works on GitLab.
+`osps-gv-03-01` now files an `issue` asking for a `CONTRIBUTING` file.  Only the GitHub provider can create issues, so the rule moved from `rule-types/common` to `rule-types/github`.  `osps-le-03-01` is still a common rule, so adding a `pull_request` or `issue` remediation to it would stop it reporting results on GitLab ([minder#6725](https://github.com/mindersec/minder/issues/6725)).  It can get the same treatment, or wait until the GitLab provider can create issues.
 
 ### Planned: automate
 
