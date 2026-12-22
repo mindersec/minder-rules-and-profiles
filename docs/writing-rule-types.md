@@ -311,7 +311,7 @@ def:
 
         violations contains {"msg": msg} if {
           # Check condition
-          workflows := file.ls("./.github/workflows")
+          workflows := file.ls(".github/workflows")
           some w
           workflowstr := file.read(workflows[w])
           workflow := yaml.unmarshal(workflowstr)
@@ -343,7 +343,7 @@ file.exists("path/to/file")
 fileStr := file.read("path/to/file")
 
 # List directory contents
-files := file.ls("./.github/workflows")
+files := file.ls(".github/workflows")
 
 # Parse YAML
 config := yaml.unmarshal(fileStr)
@@ -1002,7 +1002,7 @@ allow if {
 
 ```rego
 violations contains {"msg": msg} if {
-  workflows := file.ls("./.github/workflows")
+  workflows := file.ls(".github/workflows")
   some w
   workflowstr := file.read(workflows[w])
   workflow := yaml.unmarshal(workflowstr)
