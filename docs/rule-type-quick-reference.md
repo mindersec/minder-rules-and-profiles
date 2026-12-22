@@ -295,7 +295,7 @@ allow if {
 
 ```rego
 violations contains {"msg": msg} if {
-  workflows := file.ls("./.github/workflows")
+  workflows := file.ls(".github/workflows")
   some w
   workflowstr := file.read(workflows[w])
   workflow := yaml.unmarshal(workflowstr)

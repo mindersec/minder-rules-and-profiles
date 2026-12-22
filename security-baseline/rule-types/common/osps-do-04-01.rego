@@ -29,7 +29,7 @@ package minder
 
 import rego.v1
 
-readme_pattern := "./[Rr][Ee][Aa][Dd][Mm][Ee]*"
+readme_pattern := "[Rr][Ee][Aa][Dd][Mm][Ee]*"
 
 # Check if the file contains "support"
 has_support_header(file_path) if {
@@ -42,7 +42,7 @@ default allow := false
 
 # Check if the repository has a SUPPORT.md file at the root
 allow if {
-	files := file.ls_glob("./SUPPORT.md")
+	files := file.ls_glob("SUPPORT.md")
 
 	some name
 	content := file.read(files[name])

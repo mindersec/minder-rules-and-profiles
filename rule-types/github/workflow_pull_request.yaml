@@ -20,8 +20,7 @@ guidance: |
 def:
   provider_traits: ["git", "github"]
   in_entity: repository
-  rule_schema:
-    type: object
+  rule_schema: {}
   ingest:
     type: git
     git: {}
@@ -35,7 +34,7 @@ def:
         import rego.v1
 
         # List all workflows
-        workflows := file.ls("./.github/workflows")
+        workflows := file.ls(".github/workflows")
 
         # Read all workflows and check for pull_request trigger
         allow if {

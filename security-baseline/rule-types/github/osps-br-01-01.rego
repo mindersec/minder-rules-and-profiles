@@ -40,7 +40,7 @@ package minder
 import rego.v1
 
 # Match both .yml and .yaml files
-workflows := array.concat(file.ls_glob("./.github/workflows/*.yml"), file.ls_glob("./.github/workflows/*.yaml"))
+workflows := array.concat(file.ls_glob(".github/workflows/*.yml"), file.ls_glob(".github/workflows/*.yaml"))
 
 # Look for possible script injections
 violations contains {"msg": msg} if {
