@@ -49,7 +49,7 @@ def:
         import rego.v1
 
         expected_set := {x | x := input.profile.actions[_]}
-        actions := github_workflow.ls_actions("./.github/workflows")
+        actions := github_workflow.ls_actions(".github/workflows")
 
         violations contains {"msg": msg} if {
           extra := actions - expected_set

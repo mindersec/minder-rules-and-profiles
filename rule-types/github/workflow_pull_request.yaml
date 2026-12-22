@@ -35,7 +35,7 @@ def:
         import rego.v1
 
         # List all workflows
-        workflows := file.ls("./.github/workflows")
+        workflows := file.ls(".github/workflows")
 
         # Read all workflows and check for pull_request trigger
         allow if {

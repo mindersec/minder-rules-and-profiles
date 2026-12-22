@@ -50,7 +50,7 @@ package_manager_files := [
 skip if {
 	# Skip if no package manager file exists
 	every package_manager in package_manager_files {
-		required_files := file.ls_glob(sprintf("./%s", [package_manager.name]))
+		required_files := file.ls_glob(package_manager.name)
 		count(required_files) == 0
 	}
 }
@@ -58,21 +58,16 @@ skip if {
 allow if {
 	# Ensure that we find the required file
 	some package_manager in package_manager_files
-	package_files := file.ls_glob(sprintf("./%s", [package_manager.name]))
-	count(package_files) > 0
+	count(file.ls_glob(package_manager.name)) > 0
 
-	# Get the directory for the package file
-	some package_path in package_files
-	dir := trim_suffix(package_path, sprintf("/%s", [package_manager.name]))
-
-	# Ensure a lockfile exists for the required file in the same directory
-	lockfile_exists(dir, package_manager.lockfiles)
+	# Both the package file and its lockfile are at the repository root.
+	lockfile_exists(package_manager.lockfiles)
 }
 
 # A package manager without required lockfiles is satisfied by its package file.
-lockfile_exists(_, lockfiles) if count(lockfiles) == 0
+lockfile_exists(lockfiles) if count(lockfiles) == 0
 
-lockfile_exists(dir, lockfiles) if {
+lockfile_exists(lockfiles) if {
 	some lockfile in lockfiles
-	count(file.ls_glob(sprintf("%s/%s", [dir, lockfile]))) > 0
+	count(file.ls_glob(lockfile)) > 0
 }

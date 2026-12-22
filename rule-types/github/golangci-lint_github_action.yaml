@@ -34,7 +34,7 @@ def:
 
         import rego.v1
 
-        actions := github_workflow.ls_actions("./.github/workflows")
+        actions := github_workflow.ls_actions(".github/workflows")
 
         default message := "golangci-lint GitHub action is not configured"
 

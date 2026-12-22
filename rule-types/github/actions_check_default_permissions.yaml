@@ -47,7 +47,7 @@ def:
 
         # GitHub only runs .yml and .yaml files, so skip anything else
         workflows := [filename |
-          some filename in file.ls("./.github/workflows")
+          some filename in file.ls(".github/workflows")
           regex.match(`\.ya?ml$`, filename)
         ]
 

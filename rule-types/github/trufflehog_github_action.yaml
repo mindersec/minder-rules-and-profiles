@@ -39,7 +39,7 @@ def:
 
         import rego.v1
 
-        actions := github_workflow.ls_actions("./.github/workflows")
+        actions := github_workflow.ls_actions(".github/workflows")
 
         default message := "No TruffleHog GitHub action found for automated secret detection"
 
