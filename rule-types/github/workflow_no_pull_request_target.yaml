@@ -28,8 +28,7 @@ guidance: |
 def:
   provider_traits: ["git", "github"]
   in_entity: repository
-  rule_schema:
-    type: object
+  rule_schema: {}
   ingest:
     type: git
     git: {}
