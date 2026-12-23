@@ -30,13 +30,11 @@ repository:
   # Check workflows to ensure they have default permissions
   - type: actions_check_default_permissions
     name: actions_check_default_permissions
-    displayName: "Check that workflows have default permissions"
     
 
   # Check for a Security Insights file in the repo
   - type: security_insights
     name: security_insights
-    displayName: "Check for a Security Insights file in the repository"
     def:
       filename: SECURITY-INSIGHTS.yml
 
@@ -44,7 +42,6 @@ repository:
   # Check for an dependency policy entry in the security insights file.
   - type: security_insights_dep_policy
     name: security_insights_dep_policy
-    displayName: "Check for a dependency policy in the Security Insights file."
     def:
       filename: SECURITY-INSIGHTS.yml
 
@@ -79,14 +76,12 @@ repository:
   # Check for a Security Insights file in the repo
   - type: security_policy
     name: security_policy
-    displayName: "Ensure there is a security policy file"
     def:
       filename: SECURITY.md
 
   # No checked-in binaries
   - type: no_binaries_in_repo
     name: no_binaries_in_repo
-    displayName: "Ensure that there are no binaries checked in the repository"
 
   # (TODO) No vulnerabilities
   # (TODO) 60 day SLA on HIGH/MED vulnerabilities
