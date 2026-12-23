@@ -1,0 +1,19 @@
+version: v1
+type: data-source
+name: codeql
+context: {}
+rest:
+  providerAuth: true
+  def:
+    default_setup:
+      # For GitHub Enterprise Server, use the provider API base including /api/v3.
+      endpoint: https://api.github.com/repos/{owner}/{repo}/code-scanning/default-setup
+      parse: json
+      input_schema:
+        type: object
+        properties:
+          owner:
+            type: string
+          repo:
+            type: string
+        required: [owner, repo]
