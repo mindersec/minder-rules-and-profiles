@@ -38,8 +38,7 @@
 #       rest:
 #         method: '{{ with index .EvalResultOutput "method" }}{{ . }}{{ end }}'
 #         # Older Minder versions reach the endpoint template even when the method is empty.
-#         # The GitLab client decodes the path once before joining it to the API URL.
-#         endpoint: '{{- $_ := mapGet .EvalResultOutput "method" -}}/projects/{{.Entity.RepoId}}/protected_branches{{with .EvalResultOutput.path}}/{{urlquery (urlquery .)}}{{end}}'
+#         endpoint: '{{- $_ := mapGet .EvalResultOutput "method" -}}/projects/{{.Entity.RepoId}}/protected_branches{{with .EvalResultOutput.path}}/{{urlquery .}}{{end}}'
 #         body: '{{ .EvalResultOutput.body }}'
 
 package minder
