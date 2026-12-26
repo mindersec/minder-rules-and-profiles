@@ -53,3 +53,12 @@ jobs:
     steps:
       - uses: actions/cache@v4
       - uses: softprops/action-gh-release@v2
+-- .github/workflows/reusable.yml --
+on: push
+jobs:
+  build:
+    uses: some-org/workflows/.github/workflows/build.yml@main
+  pinned:
+    uses: some-org/workflows/.github/workflows/build.yml@1111111111111111111111111111111111111111
+  local:
+    uses: ./.github/workflows/local.yml
