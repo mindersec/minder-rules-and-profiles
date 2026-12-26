@@ -30,6 +30,31 @@ def test_gv_03_01_directory():
     )
     assert.eq(res["status"], "pass")
 
+def test_gv_03_01_github_directory():
+    res = eval(
+        rule="osps-gv-03-01",
+        entity=ENTITY,
+        mock_fs={".github/CONTRIBUTING.md": contributing_files["CONTRIBUTING.md"]}
+    )
+    assert.eq(res["status"], "pass")
+
+def test_gv_03_01_docs_directory():
+    res = eval(
+        rule="osps-gv-03-01",
+        entity=ENTITY,
+        mock_fs={"docs/CONTRIBUTING.md": contributing_files["CONTRIBUTING.md"]}
+    )
+    assert.eq(res["status"], "pass")
+
+def test_gv_03_01_any_case():
+    for path in ["contributing.md", ".github/Contributing.md", "docs/contributing.rst"]:
+        res = eval(
+            rule="osps-gv-03-01",
+            entity=ENTITY,
+            mock_fs={path: contributing_files["CONTRIBUTING.md"]}
+        )
+        assert.eq(res["status"], "pass")
+
 # TODO: add support for a section in README.md
 def test_gv_03_01_missing():
     res = eval(

@@ -21,7 +21,7 @@ Expect updates to the rules to address the following (roughly in the described o
 
 ## Remediation status
 
-6 of the 22 rules in the `security-baseline-level-1` profile have a remediation: `osps-ac-03-01`, `osps-ac-03-02`, `osps-br-07-01`, `osps-do-02-01`, `osps-gv-02-01` and `osps-vm-02-01`.  The others are listed below with what is planned or what is currently in the way.
+7 of the 22 rules in the `security-baseline-level-1` profile have a remediation: `osps-ac-03-01`, `osps-ac-03-02`, `osps-br-07-01`, `osps-do-02-01`, `osps-gv-02-01`, `osps-gv-03-01` and `osps-vm-02-01`.  The others are listed below with what is planned or what is currently in the way.
 
 ### Planned: file an issue
 
@@ -29,11 +29,10 @@ These need a person to write or decide something, so the best remediation is an 
 
 | Rule | What the issue would ask for |
 | --- | --- |
-| `osps-gv-03-01` | Add a `CONTRIBUTING` file. |
 | `osps-le-03-01`, `osps-le-02-01`, `osps-le-02-02` | Add a `LICENSE` file, or choose or change the license.  This is a legal decision, but generic instructions on picking a license would be enough for an issue. |
 | `osps-do-01-01` | Add documentation.  The rule only fails when it cannot find any, so someone has to write it.  The issue could also be assigned to a coding assistant, but Minder itself should not run LLM inference for projects. |
 
-A `pull_request` remediation for `osps-gv-03-01` and `osps-le-03-01` is blocked for now: both rules also run on GitLab, and adding a `pull_request` remediation would stop them reporting results there ([minder#6725](https://github.com/mindersec/minder/issues/6725)).  An `issue` remediation would avoid this, if it works on GitLab.
+`osps-gv-03-01` files an `issue` asking for a `CONTRIBUTING` file.  Only the GitHub provider can create issues.  On GitLab the rule still reports its result, and the remediation reports an error ([minder#7585](https://github.com/mindersec/minder/pull/7585)).  An `issue` remediation for `osps-le-03-01`, which is also a common rule, would work the same way.
 
 ### Planned: automate
 
