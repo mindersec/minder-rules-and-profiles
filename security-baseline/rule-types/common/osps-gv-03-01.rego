@@ -53,17 +53,19 @@ import rego.v1
 
 default allow := false
 
-# GitHub supports a contributing guide in any of these places.  A CONTRIBUTING/
-# folder at the root is accepted too.
-contributing_locations := [
-	"CONTRIBUTING*",
-	"CONTRIBUTING/*",
-	".github/CONTRIBUTING*",
-	"docs/CONTRIBUTING*",
-]
-
+# GitHub supports a contributing guide in any of these places, and ignores the
+# case of the file name.
 allow if {
-	some location in contributing_locations
+	some location in ["*", ".github/*", "docs/*"]
 	some path in file.ls_glob(location)
+
+	# Match the file name only.  Paths use \ when testing on Windows.
+	regex.match(`(?i)(^|[/\\])contributing[^/\\]*$`, path)
+	file.read(path) != ""
+}
+
+# A CONTRIBUTING/ folder at the root is accepted too.
+allow if {
+	some path in file.ls_glob("CONTRIBUTING/*")
 	file.read(path) != ""
 }
