@@ -112,6 +112,20 @@ def:
           not is_pinned(parts[1])
           msg := sprintf("Workflow '%v' uses an unpinned action '%v' in job '%v' step '%v'", [workflows[w], s.uses, job_name, step_num])
         }
+
+        # A job that calls a reusable workflow has `uses:` on the job itself.
+        violations contains {"msg": msg} if {
+          workflows := file.ls(".github/workflows")
+          some w
+          workflow := yaml.unmarshal(file.read(workflows[w]))
+          some job_name
+          uses := workflow.jobs[job_name].uses
+          not is_excluded(uses, excludes)
+          parts := split(uses, "@")
+          not is_excluded(parts[0], excludes)
+          not is_pinned(parts[1])
+          msg := sprintf("Workflow '%v' uses an unpinned reusable workflow '%v' in job '%v'", [workflows[w], uses, job_name])
+        }
   remediate:
     type: pull_request
     pull_request:
