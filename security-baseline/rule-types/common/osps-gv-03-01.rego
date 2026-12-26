@@ -12,9 +12,10 @@
 #   release_phase: alpha
 #   guidance: |
 #     Source code must be accompanied by a `CONTRIBUTING` file or a
-#     `CONTRIBUTING/` folder at the root of the project source tree.
+#     `CONTRIBUTING/` folder at the root of the project source tree.  A
+#     `CONTRIBUTING` file in the `.github` or `docs` directory also works.
 #   def:
-#     provider_traits: ["git", "github"]
+#     provider_traits: ["git"]
 #     in_entity: repository
 #     ingest:
 #       type: git
@@ -29,7 +30,8 @@
 #         title: 'Add a CONTRIBUTING file'
 #         body: |
 #           Minder did not find a `CONTRIBUTING` file or `CONTRIBUTING/` folder
-#           in `{{.Entity.Owner}}/{{.Entity.Name}}`.
+#           in `{{.Entity.Owner}}/{{.Entity.Name}}`.  It looked in the root of the
+#           repository, `.github` and `docs`.
 #
 #           A contributing guide tells new contributors how to report bugs,
 #           propose changes and get a pull request reviewed.  Please add a
@@ -51,18 +53,17 @@ import rego.v1
 
 default allow := false
 
+# GitHub supports a contributing guide in any of these places.  A CONTRIBUTING/
+# folder at the root is accepted too.
+contributing_locations := [
+	"CONTRIBUTING*",
+	"CONTRIBUTING/*",
+	".github/CONTRIBUTING*",
+	"docs/CONTRIBUTING*",
+]
+
 allow if {
-	files := file.ls_glob("./CONTRIBUTING*")
-
-	some name
-	content := file.read(files[name])
-	"" != content
-}
-
-allow if {
-	files := file.ls_glob("./CONTRIBUTING/*")
-
-	some name
-	content := file.read(files[name])
-	"" != content
+	some location in contributing_locations
+	some path in file.ls_glob(location)
+	file.read(path) != ""
 }

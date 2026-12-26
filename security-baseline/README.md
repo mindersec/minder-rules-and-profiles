@@ -32,7 +32,7 @@ These need a person to write or decide something, so the best remediation is an 
 | `osps-le-03-01`, `osps-le-02-01`, `osps-le-02-02` | Add a `LICENSE` file, or choose or change the license.  This is a legal decision, but generic instructions on picking a license would be enough for an issue. |
 | `osps-do-01-01` | Add documentation.  The rule only fails when it cannot find any, so someone has to write it.  The issue could also be assigned to a coding assistant, but Minder itself should not run LLM inference for projects. |
 
-`osps-gv-03-01` now files an `issue` asking for a `CONTRIBUTING` file.  Only the GitHub provider can create issues, so the rule moved from `rule-types/common` to `rule-types/github`.  `osps-le-03-01` is still a common rule, so adding a `pull_request` or `issue` remediation to it would stop it reporting results on GitLab ([minder#6725](https://github.com/mindersec/minder/issues/6725)).  It can get the same treatment, or wait until the GitLab provider can create issues.
+`osps-gv-03-01` files an `issue` asking for a `CONTRIBUTING` file.  Only the GitHub provider can create issues.  On GitLab the rule still reports its result, and the remediation reports an error ([minder#7585](https://github.com/mindersec/minder/pull/7585)).  An `issue` remediation for `osps-le-03-01`, which is also a common rule, would work the same way.
 
 ### Planned: automate
 
