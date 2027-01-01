@@ -81,3 +81,16 @@ def test_every_unpinned_action_is_reported():
         "'.github/workflows/release.yml' uses an unpinned action 'softprops/action-gh-release@v2' in job 'publish'",
     ]:
         assert.true(want in res["message"], "missing: " + want)
+
+
+def test_reusable_workflow_at_branch_fails():
+    res = check(NO_EXCLUDE, "reusable.yml")
+    assert.eq(res["status"], "fail")
+    assert.true("'some-org/workflows/.github/workflows/build.yml@main' in job 'build'" in res["message"], res["message"])
+    for unwanted in ["job 'pinned'", "job 'local'"]:
+        assert.true(unwanted not in res["message"], "reported: " + unwanted)
+
+
+def test_excluded_reusable_workflow_passes():
+    res = check({"exclude": ["some-org/workflows/.github/workflows/build.yml"]}, "reusable.yml")
+    assert.eq(res["status"], "pass")
