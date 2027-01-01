@@ -1,0 +1,114 @@
+---
+version: v1
+type: rule-type
+name: osv_vulnerabilities_pr
+display_name: Detect Vulnerable Dependencies in Pull Requests using OSV
+context: {}
+severity:
+  value: medium
+release_phase: alpha
+short_failure_message: Pull request adds dependencies with known vulnerabilities in OSV.
+description: |
+  This rule checks new or updated dependencies introduced in a pull request against the OSV (Open Source Vulnerabilities) database. It helps prevent merging pull requests that add packages with known security vulnerabilities.
+
+  The ecosystem is detected automatically from each dependency's PURL. Dependencies with unpinned or range-based versions are skipped to avoid false positives.
+
+  Documentation: https://osv.dev/
+guidance: |
+  Review the pull request and update or replace the vulnerable dependencies before merging. Refer to the following documentation for remediation steps:
+
+  - OSV: https://osv.dev
+def:
+  provider_traits: ["git"]
+  in_entity: pull_request
+  param_schema:
+    type: object
+    properties:
+      filter:
+        type: string
+        description: >
+          Which dependencies to evaluate: 'new' (only newly added packages),
+          'new_and_updated' (newly added and version-bumped packages), or
+          'all' (all dependencies present in the PR branch).
+        enum:
+          - new
+          - new_and_updated
+          - all
+        default: new_and_updated
+    additionalProperties: false
+  rule_schema: {}
+  ingest:
+    type: deps
+    deps: {}
+  eval:
+    type: rego
+    data_sources:
+      - name: osv
+    rego:
+      type: constraints
+      def: |
+        package minder
+
+        import rego.v1
+
+        default skip := false
+
+        violations[{"msg": msg}] if {
+          some node in input.ingested.node_list.nodes
+
+          name := node.name
+          version := node.version
+
+          # Skip unpinned or range-based versions to avoid false positives
+          not is_unpinned(version)
+
+          # proto map<int32,string> keys serialize to strings in JSON/Rego;
+          # "1" corresponds to SoftwareIdentifierType_PURL
+          purl := node.identifiers["1"]
+
+          # Skip nodes whose ecosystem is not recognized by this rule
+          ecosystem := ecosystem_from_purl(purl)
+
+          reqparams := {"query": {
+            "version": version,
+            "package": {
+              "name": name,
+              "ecosystem": ecosystem,
+            },
+          }}
+
+          out := minder.datasource.osv.query(reqparams)
+          vulns := out.body.vulns
+
+          count(vulns) > 0
+
+          # Collect all CVE IDs into one message to produce a single violation per package
+          vulnids := concat(", ", [v.id | some v in vulns])
+          msg := sprintf("Package %v version %v has known vulnerabilities: %v", [name, version, vulnids])
+        }
+
+        is_unpinned(version) if version == ""
+
+        # Covers >=, <=, >, <, ^ and ~ range operators.
+        # Note: partial wildcards like "3.x" or "1.*" (used by npm) are not caught here.
+        is_unpinned(version) if strings.any_prefix_match(version, [">", "<", "^", "~"])
+
+        is_unpinned(version) if version == "*"
+
+        # PURL format: pkg:<type>/<namespace>/<name>@<version>
+        # proto map<int32,string> serializes int keys as strings, so we look up "1" (SoftwareIdentifierType_PURL).
+        purl_type_ecosystems := {
+          "pypi": "PyPI",
+          "npm": "npm",
+          "golang": "Go",
+          "cargo": "crates.io",
+          "maven": "Maven",
+          "nuget": "NuGet",
+          "gem": "RubyGems",
+        }
+
+        ecosystem_from_purl(purl) := eco if {
+          purl_rest := split(purl, ":")[1]
+          purl_type := split(purl_rest, "/")[0]
+          eco := purl_type_ecosystems[purl_type]
+        }
