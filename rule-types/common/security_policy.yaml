@@ -23,15 +23,15 @@ def:
       filename:
         type: string
         description: |
-          Path to the security policy file
+          Path to the security policy file. A bare filename (without '/') is
+          also checked under .github/ and docs/.
         default: SECURITY.md
     required:
       - filename
   # Defines the configuration for ingesting data relevant for the rule
   ingest:
     type: git
-    git:
-      branch: master
+    git: {}
   eval:
     type: rego
     rego:
@@ -47,6 +47,12 @@ def:
 
         allow if {
           file.exists(input.profile.filename)
+        }
+
+        allow if {
+          not contains(input.profile.filename, "/")
+          some dir in [".github", "docs"]
+          file.exists(sprintf("%s/%s", [dir, input.profile.filename]))
         }
   # We don't have a remediation method in place yet.
   
